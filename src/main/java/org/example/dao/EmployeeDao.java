@@ -11,14 +11,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class EmployeeDao {
+
     public void addEmployee(Employee employee) {
 
-      Connection connection = JDBCUtil.getConnection();
-      String sqlQuery = "Insert into employees (name,email,department) values(?,?,?)";
-        try {
-            PreparedStatement preparedStatement = connection.prepareStatement(sqlQuery);
-            preparedStatement.setString(1,employee.getName());
-            preparedStatement.setString(2,employee.getEmail());
+
+        String sqlQuery = "Insert into employees (name,email,department) values(?,?,?)";
+        try (Connection connection = JDBCUtil.getConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement(sqlQuery);
+        ) {
+            preparedStatement.setString(1, employee.getName());
+            preparedStatement.setString(2, employee.getEmail());
             preparedStatement.setString(3, employee.getDepartment());
             preparedStatement.executeUpdate();
         } catch (SQLException e) {
@@ -27,22 +29,22 @@ public class EmployeeDao {
     }
 
     public List<Employee> getAllEmployees() {
-        Connection connection = JDBCUtil.getConnection();
         List<Employee> employeeList = new ArrayList<>();
         String sqlQuery = "select * from employees";
-        try {
-            PreparedStatement preparedStatement = connection.prepareStatement(sqlQuery);
-           ResultSet resultSet = preparedStatement.executeQuery();
-           while(resultSet.next())
-           {
-               Employee employee = new Employee();
-               employee.setId(resultSet.getInt("id"));
-               employee.setName(resultSet.getString("name"));
-               employee.setEmail(resultSet.getString("email"));
-               employee.setDepartment(resultSet.getString("department"));
-               employeeList.add(employee);
+        try (
+                Connection connection = JDBCUtil.getConnection();
+                PreparedStatement preparedStatement = connection.prepareStatement(sqlQuery);
+        ) {
+            ResultSet resultSet = preparedStatement.executeQuery();
+            while (resultSet.next()) {
+                Employee employee = new Employee();
+                employee.setId(resultSet.getInt("id"));
+                employee.setName(resultSet.getString("name"));
+                employee.setEmail(resultSet.getString("email"));
+                employee.setDepartment(resultSet.getString("department"));
+                employeeList.add(employee);
 
-           }
+            }
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -51,11 +53,11 @@ public class EmployeeDao {
     }
 
     public void deleteEmployee(int id) {
-        Connection connection = JDBCUtil.getConnection();
         String sqlQuery = "delete from employees where id= ?";
-        try {
-            PreparedStatement preparedStatement = connection.prepareStatement(sqlQuery);
-            preparedStatement.setInt(1,id);
+        try (Connection connection = JDBCUtil.getConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement(sqlQuery);
+        ) {
+            preparedStatement.setInt(1, id);
             preparedStatement.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -64,16 +66,15 @@ public class EmployeeDao {
     }
 
     public Employee getEmployeeById(int id) {
-        Connection connection = JDBCUtil.getConnection();
         Employee employee = new Employee();
         String sqlQuery = "select *  from employees where id= ?";
-        try {
-            PreparedStatement preparedStatement = connection.prepareStatement(sqlQuery);
-            preparedStatement.setInt(1,id);
+        try (Connection connection = JDBCUtil.getConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement(sqlQuery);
+        ) {
+            preparedStatement.setInt(1, id);
 
             ResultSet resultSet = preparedStatement.executeQuery();
-            while (resultSet.next())
-            {
+            while (resultSet.next()) {
                 employee.setId(resultSet.getInt("id"));
                 employee.setName(resultSet.getString("name"));
                 employee.setEmail(resultSet.getString("email"));
@@ -87,19 +88,18 @@ public class EmployeeDao {
     }
 
     public void updateEmployee(Employee employee) {
-        Connection connection = JDBCUtil.getConnection();
         String sqlQuery = "update employees set name = ?, email = ?, department = ? where id = ?";
-        try {
-            PreparedStatement preparedStatement = connection.prepareStatement(sqlQuery);
-            preparedStatement.setString(1,employee.getName());
-            preparedStatement.setString(2,employee.getEmail());
-            preparedStatement.setString(3,employee.getDepartment());
-            preparedStatement.setInt(4,employee.getId());
+        try (Connection connection = JDBCUtil.getConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement(sqlQuery);
+        ) {
+            preparedStatement.setString(1, employee.getName());
+            preparedStatement.setString(2, employee.getEmail());
+            preparedStatement.setString(3, employee.getDepartment());
+            preparedStatement.setInt(4, employee.getId());
             preparedStatement.executeUpdate();
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
-
     }
 }
